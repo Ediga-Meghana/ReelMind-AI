@@ -1,5 +1,5 @@
 import React from 'react';
-import { Brain, Wifi, WifiOff } from 'lucide-react';
+import { Brain, Wifi, WifiOff, Zap, AlertTriangle } from 'lucide-react';
 
 interface HeaderProps {
   isAIAvailable: boolean | null;
@@ -23,22 +23,35 @@ export const Header: React.FC<HeaderProps> = ({ isAIAvailable, isFallback }) => 
         </div>
 
         <div className="flex items-center gap-2">
+          {/* Fallback mode warning */}
           {isFallback && (
-            <span className="hidden sm:flex items-center gap-1.5 text-xs text-amber-400/80 bg-amber-400/10 px-2.5 py-1 rounded-full border border-amber-400/20">
-              <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
-              Local Intelligence Active
+            <span className="hidden sm:flex items-center gap-1.5 text-xs text-amber-400/90 bg-amber-400/10 px-2.5 py-1 rounded-full border border-amber-400/20">
+              <AlertTriangle size={11} />
+              Fallback Intelligence
             </span>
           )}
+
+          {/* Live AI / Fallback / checking status pill */}
           <div className={`flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full border ${
             isAIAvailable === null
               ? 'text-slate-400 bg-slate-400/10 border-slate-400/20'
               : isAIAvailable
               ? 'text-emerald-400 bg-emerald-400/10 border-emerald-400/20'
-              : 'text-slate-400 bg-slate-400/10 border-slate-400/20'
+              : 'text-amber-400 bg-amber-400/10 border-amber-400/20'
           }`}>
-            {isAIAvailable ? <Wifi size={11} /> : <WifiOff size={11} />}
+            {isAIAvailable === null ? (
+              <WifiOff size={11} />
+            ) : isAIAvailable ? (
+              <Zap size={11} />
+            ) : (
+              <Wifi size={11} className="opacity-50" />
+            )}
             <span className="hidden sm:inline">
-              {isAIAvailable === null ? 'Checking AI...' : isAIAvailable ? 'Gemini AI Active' : 'Fallback Mode'}
+              {isAIAvailable === null
+                ? 'Checking AI...'
+                : isAIAvailable
+                ? 'Live Gemini AI'
+                : 'Fallback Mode'}
             </span>
           </div>
         </div>

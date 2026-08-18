@@ -97,6 +97,8 @@ export interface AIRecommendationResult {
   rejected_recommendation: RejectedRecommendation;
   evidence_signals: string[];
   is_fallback: boolean;
+  /** Reason fallback was triggered — only present when is_fallback is true */
+  fallback_reason?: 'no_api_key' | 'api_failure' | 'network_failure' | 'rate_limit' | 'invalid_response';
 }
 
 export type LoadingStage =
@@ -110,3 +112,28 @@ export type LoadingStage =
   | 'generating_recommendation'
   | 'complete'
   | 'error';
+
+/** Typed error thrown by geminiService for proper fallback classification */
+export interface GeminiError extends Error {
+  readonly isGeminiError: true;
+  readonly kind: AIRecommendationResult['fallback_reason'];
+}
+
+export function makeGeminiError(
+  message: string,
+  kind: AIRecommendationResult['fallback_reason']
+): GeminiError {
+  const err = new Error(message) as GeminiError;
+  (err as unknown as Record<string, unknown>).isGeminiError = true;
+  (err as unknown as Record<string, unknown>).kind = kind;
+  err.name = 'GeminiError';
+  return err;
+}
+
+export function isGeminiError(err: unknown): err is GeminiError {
+  return (
+    typeof err === 'object' &&
+    err !== null &&
+    (err as Record<string, unknown>).isGeminiError === true
+  );
+}

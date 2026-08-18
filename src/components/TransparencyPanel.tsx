@@ -1,23 +1,40 @@
 import React, { useState } from 'react';
-import { Shield, XCircle, CheckCircle2, Eye, AlertTriangle } from 'lucide-react';
+import { Shield, XCircle, CheckCircle2, Eye, AlertTriangle, Zap } from 'lucide-react';
 import { AIRecommendationResult } from '../types';
 
 interface TransparencyPanelProps {
   result: AIRecommendationResult;
 }
 
+const FALLBACK_REASON_LABELS: Record<NonNullable<AIRecommendationResult['fallback_reason']>, string> = {
+  no_api_key: 'No API key configured',
+  api_failure: 'Gemini API error',
+  network_failure: 'Network unavailable',
+  rate_limit: 'Rate limit reached',
+  invalid_response: 'Invalid AI response',
+};
+
 export const TransparencyPanel: React.FC<TransparencyPanelProps> = ({ result }) => {
   const [showRejected, setShowRejected] = useState(false);
-  const { rejected_recommendation, evidence_signals, semantic_analysis, broader_interest, is_fallback } = result;
+  const { rejected_recommendation, evidence_signals, semantic_analysis, broader_interest, is_fallback, fallback_reason } = result;
 
   return (
     <div className="rounded-2xl p-5" style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.06)' }}>
       <div className="flex items-center gap-2 mb-4">
         <Shield size={15} className="text-slate-400" />
         <h3 className="text-sm font-semibold text-white">AI Decision Transparency</h3>
-        {is_fallback && (
-          <span className="ml-auto text-xs text-amber-400/80 bg-amber-400/10 border border-amber-400/20 px-2 py-0.5 rounded-full">
-            Local Intelligence
+        {is_fallback ? (
+          <span className="ml-auto flex items-center gap-1 text-xs text-amber-400/80 bg-amber-400/10 border border-amber-400/20 px-2 py-0.5 rounded-full">
+            <AlertTriangle size={10} />
+            Fallback Intelligence
+            {fallback_reason && (
+              <span className="ml-1 opacity-70">— {FALLBACK_REASON_LABELS[fallback_reason]}</span>
+            )}
+          </span>
+        ) : (
+          <span className="ml-auto flex items-center gap-1 text-xs text-emerald-400/80 bg-emerald-400/10 border border-emerald-400/20 px-2 py-0.5 rounded-full">
+            <Zap size={10} />
+            Live Gemini AI
           </span>
         )}
       </div>
@@ -77,7 +94,7 @@ export const TransparencyPanel: React.FC<TransparencyPanelProps> = ({ result }) 
         <div className="flex flex-wrap gap-1">
           {broader_interest.supporting_interests.map((si, i) => (
             <span key={i} className="text-xs px-2 py-0.5 rounded-md bg-emerald-500/8 text-emerald-300/80 border border-emerald-500/15">
-              {si.name}
+              {si.name} · {si.confidence}%
             </span>
           ))}
         </div>
@@ -95,7 +112,7 @@ export const TransparencyPanel: React.FC<TransparencyPanelProps> = ({ result }) 
           </p>
           <Eye size={11} className="ml-auto text-slate-600 group-hover:text-slate-400 transition-colors" />
         </button>
-        
+
         {showRejected && (
           <div className="mt-2 p-3 rounded-xl" style={{ background: 'rgba(239,68,68,0.06)', border: '1px solid rgba(239,68,68,0.2)' }}>
             <div className="flex items-start gap-2 mb-2">
